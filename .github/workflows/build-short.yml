@@ -1,0 +1,40 @@
+
+name: DIL MEHRAAB - Setup Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic for the Short"
+        required: true
+        default: "When your heart feels heavy, turn back to Allah"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  setup-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Create test result
+        env:
+          SHORT_TOPIC: ${{ inputs.topic }}
+        run: |
+          mkdir -p output
+          {
+            echo "DIL MEHRAAB automation setup test"
+            echo "Topic: $SHORT_TOPIC"
+            echo "Status: GitHub cloud runner is working"
+            echo "No video has been created or uploaded yet."
+          } > output/setup-test.txt
+
+      - name: Save test result
+        uses: actions/upload-artifact@v7
+        with:
+          name: dil-mehraab-setup-test
+          path: output/setup-test.txt
+          retention-days: 3
