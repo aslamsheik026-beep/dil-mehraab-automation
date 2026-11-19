@@ -1,11 +1,10 @@
-
-name: DIL MEHRAAB - Setup Test
+name: DIL MEHRAAB - Free Short Test
 
 on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "Topic for the Short"
+        description: "Topic for the test Short"
         required: true
         default: "When your heart feels heavy, turn back to Allah"
         type: string
@@ -14,27 +13,35 @@ permissions:
   contents: read
 
 jobs:
-  setup-test:
+  build-test-short:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Create test result
-        env:
-          SHORT_TOPIC: ${{ inputs.topic }}
+        uses: actions/checkout@v4
+      - name: Install free system tools
         run: |
-          mkdir -p output
-          {
-            echo "DIL MEHRAAB automation setup test"
-            echo "Topic: $SHORT_TOPIC"
-            echo "Status: GitHub cloud runner is working"
-            echo "No video has been created or uploaded yet."
-          } > output/setup-test.txt
-
-      - name: Save test result
-        uses: actions/upload-artifact@v7
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          name: dil-mehraab-setup-test
-          path: output/setup-test.txt
+          python-version: "3.11"
+      - name: Install Python image library
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Build the Hindi test Short
+        env:
+          SHORT_TOPIC: \${{ inputs.topic }}
+        run: |
+          python scripts/make_short.py --topic "$SHORT_TOPIC"
+          test -s output/dil-mehraab-test-short.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/dil-mehraab-test-short.mp4
+      - name: Save test video and preview assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: dil-mehraab-free-test-short
+          path: |
+            output/dil-mehraab-test-short.mp4
+            output/script.txt
+            output/topic.txt
           retention-days: 3
