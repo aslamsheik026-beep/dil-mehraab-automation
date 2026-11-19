@@ -22,13 +22,13 @@ jobs:
       - name: Install free system tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core
+          sudo apt-get install -y ffmpeg fonts-noto-core
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Python image library
-        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Install Python libraries and free neural TTS client
+        run: python -m pip install --disable-pip-version-check Pillow edge-tts
       - name: Build the Hindi test Short
         env:
           SHORT_TOPIC: \${{ inputs.topic }}
