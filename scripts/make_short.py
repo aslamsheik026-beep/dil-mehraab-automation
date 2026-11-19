@@ -51,13 +51,14 @@ def run(cmd): subprocess.run(cmd,check=True)
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--topic",default="When your heart feels heavy, turn back to Allah"); topic=ap.parse_args().topic
     (OUT/"script.txt").write_text(SCRIPT,encoding="utf-8"); (OUT/"topic.txt").write_text(topic,encoding="utf-8")
-    run(["espeak-ng","-v","hi","-s","142","-p","45","-w",str(OUT/"voice.wav"),SCRIPT])
+    # Natural Hindi neural voice via Edge TTS (no API key; requires internet access).
+    run(["python","-m","edge_tts","--voice","hi-IN-MadhurNeural","--rate","+0%","--text",SCRIPT,"--write-media",str(OUT/"voice.mp3")])
     slides=[make_slide(i,c) for i,c in enumerate(CAPTIONS)]
     concat=OUT/"slides.txt"
     with concat.open("w",encoding="utf-8") as f:
         for p in slides: f.write(f"file '{p.resolve()}'\nduration 7\n")
         f.write(f"file '{slides[-1].resolve()}'\n")
-    run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-i",str(OUT/"voice.wav"),
+    run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-i",str(OUT/"voice.mp3"),
     "-vf","scale=720:1280,fps=25,format=yuv420p","-c:v","libx264","-preset","ultrafast","-crf","25",
     "-c:a","aac","-b:a","128k","-shortest","-movflags","+faststart",str(OUT/"dil-mehraab-test-short.mp4")])
     print("Created:",OUT/"dil-mehraab-test-short.mp4")
