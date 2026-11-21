@@ -40,8 +40,8 @@ jobs:
 
       - name: Build the Hindi Short
         env:
-          SHORT_TOPIC: \${{ inputs.topic }}
-          SHORT_SCRIPT: \${{ inputs.script }}
+          SHORT_TOPIC: ${{ inputs.topic }}
+          SHORT_SCRIPT: ${{ inputs.script }}
         run: |
           python scripts/make_short.py --topic "$SHORT_TOPIC" --script "$SHORT_SCRIPT"
           test -s output/dil-mehraab-short.mp4
