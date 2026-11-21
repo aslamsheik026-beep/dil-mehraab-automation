@@ -1,4 +1,4 @@
-name: DIL MEHRAAB - Mobile Short Maker
+name: DIL MEHRAAB - Pocket TTS Hindi Test
 
 on:
   workflow_dispatch:
@@ -13,6 +13,9 @@ on:
         required: true
         default: "कभी ऐसा लगा है कि दिल पर बोझ है, और किसी से कुछ कह भी नहीं पाते? ऐसे वक़्त में, अपने रब की तरफ़ लौट आइए। अल्लाह को याद कीजिए, उससे दुआ कीजिए, और नमाज़ में अपना दिल खोल दीजिए। मुश्किल हमेशा नहीं रहती। अल्लाह की रहमत से मायूस मत होइए। जब दिल भारी हो, तो अल्लाह की तरफ़ लौट आइए।"
         type: string
+  push:
+    branches:
+      - pocket-tts-hindi-test
 
 permissions:
   contents: read
@@ -20,7 +23,7 @@ permissions:
 jobs:
   build-short:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,25 +38,31 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Python libraries and free neural TTS client
-        run: python -m pip install --disable-pip-version-check Pillow edge-tts
+      - name: Install CPU-only PyTorch
+        run: |
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1"
 
-      - name: Build the Hindi Short
+      - name: Install Pocket TTS Hindi and video libraries
+        run: |
+          python -m pip install --disable-pip-version-check "git+https://github.com/builderAbhishek/pocket-tts-hindi.git" Pillow
+
+      - name: Build the Hindi Short with Pocket TTS
         env:
           SHORT_TOPIC: ${{ inputs.topic }}
           SHORT_SCRIPT: ${{ inputs.script }}
         run: |
           python scripts/make_short.py --topic "$SHORT_TOPIC" --script "$SHORT_SCRIPT"
           test -s output/dil-mehraab-short.mp4
+          test -s output/voice.wav
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/dil-mehraab-short.mp4
 
       - name: Save video, voiceover and script
         uses: actions/upload-artifact@v4
         with:
-          name: dil-mehraab-short
+          name: dil-mehraab-pocket-tts-test
           path: |
             output/dil-mehraab-short.mp4
-            output/voice.mp3
+            output/voice.wav
             output/script.txt
             output/topic.txt
           retention-days: 14
