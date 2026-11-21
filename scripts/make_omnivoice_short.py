@@ -47,6 +47,10 @@ def get_font(size, bold=False):
             return ImageFont.truetype(p, size)
     return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", size)
 
+def get_latin_font(size, bold=False):
+    path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    return ImageFont.truetype(path, size)
+
 def get_voice():
     print("Connecting to public k2-fsa/OmniVoice Space...")
     client = Client("k2-fsa/OmniVoice", verbose=True)
@@ -138,7 +142,7 @@ def make_scene(index, caption, motif):
 
     # Brand and scene label
     d.rounded_rectangle((42, 55, 340, 112), radius=22, fill=(8, 15, 27, 130), outline=(230, 204, 158, 120), width=2)
-    d.text((62, 68), "DIL • MEHRAAB", font=get_font(25, True), fill=(245, 222, 183, 255))
+    d.text((62, 68), "DIL • MEHRAAB", font=get_latin_font(25, True), fill=(245, 222, 183, 255))
 
     # Caption panel
     d.rounded_rectangle((38, 790, 682, 1080), radius=32, fill=(2, 8, 19, 205), outline=(225, 197, 144, 145), width=2)
