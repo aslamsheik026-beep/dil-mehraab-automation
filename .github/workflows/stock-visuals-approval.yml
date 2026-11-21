@@ -1,0 +1,68 @@
+name: DIL MEHRAAB - Stock Visuals + Original OmniVoice (Approval Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful OmniVoice GitHub Actions run ID"
+        required: true
+        default: "44925386547"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out isolated stock-visuals branch
+        uses: actions/checkout@v4
+
+      - name: Download the existing OmniVoice audio artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dil-mehraab-omnivoice-short-test
+          path: source-audio
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Locate and validate original WAV
+        id: audio
+        shell: bash
+        run: |
+          AUDIO_FILE="$(find source-audio -type f -name 'omnivoice.wav' -print -quit)"
+          if [ -z "$AUDIO_FILE" ]; then
+            echo "Could not find omnivoice.wav in the selected source run artifact."
+            find source-audio -maxdepth 3 -type f -print
+            exit 1
+          fi
+          echo "path=$AUDIO_FILE" >> "$GITHUB_OUTPUT"
+          test -s "$AUDIO_FILE"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 "$AUDIO_FILE"
+
+      - name: Install FFmpeg and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --disable-pip-version-check requests
+
+      - name: Build silent stock visuals and sync original OmniVoice
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          python scripts/build_stock_short.py --audio "${{ steps.audio.outputs.path }}"
+          test -s output/dil-mehraab-stock-visuals-omnivoice.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/dil-mehraab-stock-visuals-omnivoice.mp4
+
+      - name: Save finished Short for Aslam's review
+        uses: actions/upload-artifact@v4
+        with:
+          name: dil-mehraab-stock-visuals-approval
+          path: |
+            output/dil-mehraab-stock-visuals-omnivoice.mp4
+            output/visual-sources.txt
+          retention-days: 14
