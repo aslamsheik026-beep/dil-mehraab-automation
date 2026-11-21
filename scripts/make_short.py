@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a DIL•MEHRAAB Hindi Short in GitHub's cloud runner."""
+"""Build a DIL•MEHRAAB Hindi Short using Pocket TTS Hindi in GitHub's cloud runner."""
 import argparse
 import math
 import os
@@ -19,6 +19,12 @@ DEFAULT_SCRIPT = (
     "ऐसे वक़्त में, अपने रब की तरफ़ लौट आइए। अल्लाह को याद कीजिए, उससे दुआ कीजिए, "
     "और नमाज़ में अपना दिल खोल दीजिए। मुश्किल हमेशा नहीं रहती। "
     "अल्लाह की रहमत से मायूस मत होइए। जब दिल भारी हो, तो अल्लाह की तरफ़ लौट आइए।"
+)
+
+# Public synthetic male-labelled Hindi sample from the model publisher's demo samples.
+# It is used as a voice-conditioning reference, not represented as a real person's recording.
+POCKET_TTS_VOICE = (
+    "hf://saryps-labs/pocket-tts-hindi/samples/voice_06_m.wav"
 )
 
 PALETTES = [
@@ -115,13 +121,14 @@ def main():
     (OUT / "script.txt").write_text(script, encoding="utf-8")
     (OUT / "topic.txt").write_text(topic, encoding="utf-8")
 
-    voice_path = OUT / "voice.mp3"
+    voice_path = OUT / "voice.wav"
     run([
-        "python", "-m", "edge_tts",
-        "--voice", "hi-IN-MadhurNeural",
-        "--rate", "+0%",
+        "pocket-tts", "generate",
+        "--language", "hindi",
+        "--voice", POCKET_TTS_VOICE,
         "--text", script,
-        "--write-media", str(voice_path)
+        "--output-path", str(voice_path),
+        "--device", "cpu",
     ])
 
     captions = make_captions(script)
