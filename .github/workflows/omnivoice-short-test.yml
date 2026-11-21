@@ -1,0 +1,58 @@
+name: DIL MEHRAAB - OmniVoice Hindi Short Test
+
+on:
+  push:
+    branches:
+      - omnivoice-short-test
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Short topic"
+        required: true
+        default: "When your heart feels heavy, turn back to Allah"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+
+      - name: Install video tools and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install OmniVoice Space client and video libraries
+        run: |
+          python -m pip install --disable-pip-version-check "gradio_client>=1.7,<2" Pillow numpy
+
+      - name: Generate Hindi narration with OmniVoice and render Short
+        env:
+          SHORT_TOPIC: ${{ inputs.topic || 'When your heart feels heavy, turn back to Allah' }}
+        run: |
+          python scripts/make_omnivoice_short.py --topic "$SHORT_TOPIC"
+          test -s output/dil-mehraab-omnivoice-short.mp4
+          test -s output/omnivoice.wav
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/dil-mehraab-omnivoice-short.mp4
+
+      - name: Save video, voiceover and script
+        uses: actions/upload-artifact@v4
+        with:
+          name: dil-mehraab-omnivoice-short-test
+          path: |
+            output/dil-mehraab-omnivoice-short.mp4
+            output/omnivoice.wav
+            output/script.txt
+            output/topic.txt
+          retention-days: 14
