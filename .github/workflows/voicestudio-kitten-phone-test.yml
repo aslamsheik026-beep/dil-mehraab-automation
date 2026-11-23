@@ -1,0 +1,50 @@
+name: DIL MEHRAAB - VoiceStudio Kitten Phone Voice Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      phone_api_url:
+        description: "Cloudflare Quick Tunnel HTTPS URL (do not include a path)"
+        required: true
+        type: string
+      narration_text:
+        description: "Hindi/Hindustani test narration"
+        required: true
+        default: "कभी-कभी दिल बहुत भारी हो जाता है। ऐसे वक़्त में अपने रब की तरफ़ लौट आओ। नमाज़ में खड़े हो जाओ, दिल से दुआ करो, और उम्मीद का दामन मत छोड़ो।"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate-phone-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the isolated Kitten test branch
+        uses: actions/checkout@v4
+        with:
+          ref: voicestudio-kitten-phone-test
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate and validate Hindi voice sample
+        env:
+          VOICESTUDIO_PHONE_URL: ${{ inputs.phone_api_url }}
+          VOICESTUDIO_PHONE_TOKEN: ${{ secrets.VOICESTUDIO_PHONE_TOKEN }}
+          SHORT_TEXT: ${{ inputs.narration_text }}
+        run: python scripts/test_voicestudio_phone.py
+
+      - name: Upload the voice sample for listening review
+        uses: actions/upload-artifact@v4
+        with:
+          name: dil-mehraab-voicestudio-kitten-voice-test
+          path: |
+            output/voicestudio-kitten-test.wav
+            output/voicestudio-kitten-test.txt
+            output/voicestudio-kitten-test.json
+          if-no-files-found: error
+          retention-days: 7
